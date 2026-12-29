@@ -10,7 +10,7 @@ p.on('pageerror',e=>errors.push(e.message))
 try{
 for(const name of ['index','echo','alloy','orbit']){
  await p.setViewportSize({width:1440,height:900})
- await p.goto((process.env.BASE||'http://127.0.0.1:5173')+'/'+name+'.html')
+ await p.goto((process.env.BASE||'http://127.0.0.1:5173')+'/'+(name==='index'?'':name))
  await p.evaluate(()=>document.fonts.ready)
  if(name==='index'){
  await p.getByText('Mobile',{exact:true}).click()
@@ -32,6 +32,7 @@ for(const name of ['index','echo','alloy','orbit']){
  const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
  console.log(name,width,violations.map(v=>[v.id,v.nodes.map(n=>n.target.join()).join()]))
  }
+ await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth)
  assert.ok(sw<=width,name+' overflow '+sw)
  }
@@ -46,3 +47,4 @@ for(const name of ['index','echo','alloy','orbit']){
 assert.deepEqual(errors,[])
 console.log('Checks complete')
 }finally{await browser.close()}
+

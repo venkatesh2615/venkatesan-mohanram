@@ -141,7 +141,7 @@ function size(){
   length=track.getTotalLength()
   nodes.forEach((n,i)=>{
     let p=track.getPointAtLength(length*(i ? .82 : .24))
-    n.style.left=p.x+'px';n.style.top=p.y+'px'
+    n.style.left=(100*p.x/w)+'%';n.style.top=(100*p.y/h)+'%'
   })
   draw()
 }
@@ -180,5 +180,6 @@ reduced.onchange=()=>{paused=reduced.matches;refresh()}
 addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5))
 addEventListener('resize',size)
 document.addEventListener('visibilitychange',refresh)
+
 
 
