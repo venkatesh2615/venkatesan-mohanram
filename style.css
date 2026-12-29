@@ -48,41 +48,15 @@ section{padding:clamp(65px,8vw,130px) 0}
 h2{font-size:clamp(48px,5.6vw,96px);margin:32px 0 56px}
 h3{font-size:clamp(26px,2.4vw,40px);font-weight:550;letter-spacing:-.052em;line-height:1.2}
 h4{font-weight:600;color:var(--gold);margin-top:10px}
-.bio,.clouds,.lab{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
-.bio{margin-top:40px}.bio h2{margin:0}
 p+p,article p,.explain p{margin-top:16px}
-.clouds{align-items:start;margin:58px 0}
-.clouds article{border-top:1px solid var(--rule);padding-top:26px}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;color:var(--pale);font-size:15px}
 .metrics strong{display:block;font:450 clamp(46px,5vw,78px) 'Space Grotesk Variable';letter-spacing:-.065em;color:#fff}
-.lab{margin-top:68px;background:radial-gradient(ellipse at 24% 48%,#1b336b77,transparent 64%),#080d1e;border:1px solid var(--rule);border-radius:28px;gap:3vw;overflow:hidden}
-.instrument{position:relative;aspect-ratio:1.2;display:grid;place-items:center}
-.core{font-size:30px;z-index:1;letter-spacing:-.07em}
-#nodes button{position:absolute;transform:translate(-50%,-50%);background:#09132de6;border-radius:30px;padding:0 14px;border:1px solid #94baff55;font-size:14px;white-space:nowrap}
-#nodes [aria-pressed=true]{color:#171419;background:var(--gold);border-color:var(--gold)}
-.explain{padding:48px 5vw 48px 0}
-.explain h3{margin-top:20px}
-.explain p{min-height:7em}
-.step{margin:18px 0 12px}
 .step button{width:44px;font-size:22px;color:white}
 small{color:#b2bfd9;font-size:11px}
 article small{display:block;margin-top:20px}
-.timeline article{display:grid;grid-template-columns:35% 1fr;padding:38px 0 38px 32px;position:relative;border-left:1px solid var(--rule)}
-.timeline article:before{content:'';position:absolute;left:-5px;top:44px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px #ffba6a}
-.timeline:before{content:'';position:absolute;left:0;top:0;width:1px;height:100%;transform-origin:top;transform:scaleY(var(--progress,1));background:#ffd3a0}
-.timeline{position:relative}.timeline p{max-width:66ch}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1400px}
-.badges article{padding:clamp(22px,2.5vw,44px);border:1px solid var(--rule);background:linear-gradient(135deg,#15203b,#060917 80%);border-radius:20px;transition:transform .3s}
-.badges h3{margin-top:20px;font-size:clamp(24px,2vw,38px)}
-.badges span{font:58px Georgia;color:var(--gold)}
-.badges p{font-size:16px}
-#projects a{display:grid;grid-template-columns:30% 1fr auto;padding:24px 0;gap:12px;border-top:1px solid var(--rule);font-size:22px}
-#projects a:first-of-type{margin-top:36px}
-#projects span{color:var(--pale);font-size:16px}
 footer{padding:34px 0;font-size:14px;color:var(--pale)}
 body.still .orbit{animation-play-state:paused}
-@media(hover:hover){body:not(.still) .badges article:hover{transform:translateY(-7px) rotateY(-5deg);border-color:#fff6}}
-@media(max-width:1000px){.copy p{max-width:43vw}.portrait{margin-right:4vw}h1{font-size:8vw}.identity{padding-bottom:14vh}.lab{gap:0}.instrument{aspect-ratio:1}.explain{padding:34px 28px}.explain p{min-height:9em}.badges{gap:12px}}
+@media(max-width:1000px){.copy p{max-width:43vw}.portrait{margin-right:4vw}h1{font-size:8vw}.identity{padding-bottom:14vh}}
 @media(max-width:790px){
 :root{--side:6vw}
 header{min-height:74px;gap:14px}
@@ -99,23 +73,14 @@ h1{font-size:min(14vw,8.3svh);line-height:1.04;margin:.27em 0 .32em}
 .copy p{font-size:16px;max-width:25em;margin:auto;line-height:1.5;text-shadow:0 1px 6px #000}
 .actions{margin-top:24px;font-size:14px;gap:22px}.primary{min-height:48px;padding:0 19px}
 .base{font-size:10px;height:66px;letter-spacing:.04em}
-.bio,.lab,.badges{grid-template-columns:1fr}
 .metrics{grid-template-columns:1fr 1fr;font-size:14px}
-.lab{background:radial-gradient(circle at 50% 25%,#172958,transparent 47%),#080e1f}
-.instrument{margin:auto;width:min(100%,440px);aspect-ratio:1.06}
-.explain{padding:15px 6vw 32px}.explain p{min-height:8em}
-#nodes button{font-size:12px;padding:0 9px}
-.timeline article{grid-template-columns:1fr;gap:14px;padding:22px 0 22px 24px}
-.timeline article:before{top:26px}
 h2{margin:20px 0 38px}
 #contact .actions{justify-content:start}
-#projects a{grid-template-columns:1fr auto}#projects span{grid-row:2}
 footer{font-size:12px}
 }
-@media(max-width:540px){.clouds{grid-template-columns:1fr;gap:32px;margin:42px 0}.actions{gap:18px}.base{font-size:9px}.base b{padding:0}.copy p{font-size:15px}.hero:after{background:linear-gradient(transparent 42%,#04091a99 69%,transparent 84%,#040816)}}
-@media(max-width:365px){.actions{gap:13px;font-size:13px}.primary{padding:0 14px}.copy{padding:0 6vw}#nodes button{font-size:11px}.explain p{min-height:10em}}
-@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.orbit{animation:none}.badges article{transition:none}}
-body.still .badges article{transition:none}
+@media(max-width:540px){.actions{gap:18px}.base{font-size:9px}.base b{padding:0}.copy p{font-size:15px}.hero:after{background:linear-gradient(transparent 42%,#04091a99 69%,transparent 84%,#040816)}}
+@media(max-width:365px){.actions{gap:13px;font-size:13px}.primary{padding:0 14px}.copy{padding:0 6vw}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.orbit{animation:none}}
 html:has(body.still){scroll-behavior:auto}
-@media(max-width:790px){.copy .actions a:last-child{background:#090f20d9;padding:0 16px;border-radius:30px;border:1px solid #ffffff50}.copy p{max-width:23em;text-wrap:balance}.hero:after{background:linear-gradient(transparent 40%,#04091a80 79%,transparent 87%,#040816)}.identity{padding-bottom:10vh}.base{text-shadow:0 1px 4px black}} .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.hero{overflow:clip}.fallback .instrument{background:repeating-radial-gradient(circle,transparent 0 12%,#91bdff4a 12.2% 12.4%)}.fallback .core{color:#ffe0bc} .badges span{display:block}
+@media(max-width:790px){.copy .actions a:last-child{background:#090f20d9;padding:0 16px;border-radius:30px;border:1px solid #ffffff50}.copy p{max-width:23em;text-wrap:balance}.hero:after{background:linear-gradient(transparent 40%,#04091a80 79%,transparent 87%,#040816)}.identity{padding-bottom:10vh}.base{text-shadow:0 1px 4px black}}
+.hero{overflow:clip}
