@@ -1,26 +1,4 @@
-import './shared.js'
 import * as THREE from 'three'
-
-const $ = sel => document.querySelector(sel)
-const canvas = $('#cosmos'), motion = $('[data-motion]')
-const nodes = [$('.first'),$('.second')]
-const projects = [
-  ['PanelCoach','https://sarvam-panelcoach.pages.dev','Multilingual interview practice with AI coaching.'],
-  ['ArbiterMesh','https://github.com/venkatesh2615/arbitermesh','Multi-agent negotiation and procurement.']
-]
-let selected = 0
-function select(i){
-  selected=i
-  nodes.forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)))
-  const [name,href,desc]=projects[i]
-  $('.index').textContent='Selected work  /  0'+(i+1)
-  $('.destination').textContent=name+' ↗'
-  $('.destination').href=href
-  $('.summary').textContent=desc
-  if(paused || !renderer) {target=selected; draw()}
-}
-nodes.forEach((n,j)=>n.onclick=()=>select(j))
-for(const el of document.querySelectorAll('.switch button')) el.onclick=()=> select(1-selected)
 
 // Orthographic ray intersections with a rotating globe. Fog, foreshortening,
 // cloud beds and night lights share the same surface coordinates.
@@ -62,13 +40,14 @@ vec3 sky(vec2 p){
 }
 void main(){
  float ratio=screenSize.x/screenSize.y;
+ float horizon=screenSize.x<791.? .863:.774;
  float radius=max(.92*ratio,1.2);
  vec2 uv=vec2((pos.x-.5)*ratio,1.-pos.y);
- vec2 v=(uv-vec2(0.,.576+radius))/radius;
+ vec2 v=(uv-vec2(0.,horizon+radius))/radius;
  float d=length(v);
  float h=(d-1.)*radius;
  float sunX=mix(.153,-.155,focus)*ratio+pointer.x*.012;
- vec2 sun=vec2(sunX,.576+radius-sqrt(radius*radius-sunX*sunX)-.007);
+ vec2 sun=vec2(sunX,horizon+radius-sqrt(radius*radius-sunX*sunX)-.007);
  vec2 light=uv-sun;
  float halo=length(light);
  float heat=exp(-halo*6.);
@@ -110,12 +89,10 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`
 
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let paused=reduced.matches, renderer, anim, phase=0, target=0, last=0
 const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,0,2)
 const pointer=new THREE.Vector2()
 const samples=new Uint8Array(512*512*4)
-let seed=2500
+let seed=4217
 for(let i=0;i<samples.length;i++){
   seed=(Math.imul(1664525,seed)+1013904223)>>>0
   samples[i]=seed>>>24
@@ -129,57 +106,86 @@ const mat=new THREE.ShaderMaterial({uniforms,vertexShader:'varying vec2 pos; voi
 const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat)
 plane.frustumCulled=false
 scene.add(plane)
-const [track,guide]=$('#flight').querySelectorAll('path')
-const satellite=$('#flight circle')
-let length
-function size(){
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  renderer?.setSize(w,h,false)
-  uniforms.screenSize.value.set(w,h)
-  track.setAttribute('d',`M 0 ${.73*h} Q ${.5*w} ${.34*h} ${w} ${.59*h}`)
-  guide.setAttribute('d',`M 0 ${.65*h} Q ${.5*w} ${.42*h} ${w} ${.74*h}`)
-  length=track.getTotalLength()
-  nodes.forEach((n,i)=>{
-    let p=track.getPointAtLength(length*(i ? .82 : .24))
-    n.style.left=(100*p.x/w)+'%';n.style.top=(100*p.y/h)+'%'
-  })
-  draw()
+export function init(state){
+ const $=s=>document.querySelector(s)
+ const sky=$('#sky'),net=$('#network'),dust=$('#particles')
+ const renderer=new THREE.WebGLRenderer({canvas:sky,alpha:true,powerPreference:'low-power'})
+ const ctx=dust.getContext('2d'),ink=net.getContext('2d')
+ const mouse=new THREE.Vector2(),dots=Array.from({length:1800},()=>[Math.random()*6.283,Math.random(),Math.random()])
+ let last=0,phase=0,age=0,frame,dirty=true,active=true,network=false
+ const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries){if(entry.target===sky)active=entry.isIntersecting;else network=entry.isIntersecting}
+ schedule()
+ })
+ observer.observe(sky);observer.observe(net)
+ addEventListener('pointermove',e=>mouse.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5),{passive:true})
+ function resize(){
+ const w=sky.clientWidth,h=sky.clientHeight
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.35,Math.sqrt(1750000/(w*h))))
+ renderer.setSize(w,h,false)
+ uniforms.screenSize.value.set(w,h)
+ for(const canvas of [net,dust]){
+ canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2
+ }
+ schedule()
+ }
+ const ro=new ResizeObserver(resize)
+ for(const el of [sky,net,dust])ro.observe(el)
+ function particles(still){
+ const w=dust.width,r=w/3.28
+ ctx.clearRect(0,0,w,w)
+ const f=still?0:Math.max(0,1-age/1.45)**3
+ for(let i=0;i<dots.length;i++){
+ let [a,d,z]=dots[i]
+ a+=phase*(.04+z*.05)
+ const dist=r*(1.01+.52*d*d-f*d*1.2+.015*Math.sin(phase*2+a*7))
+ const x=w/2+Math.cos(a)*dist,y=w/2+Math.sin(a)*dist
+ ctx.fillStyle=i%3?'#ffdeab':'#a8cafc'
+ ctx.globalAlpha=(1-d*.8)*(.45+.32*Math.cos(phase*1.7+i))*z
+ ctx.fillRect(x,y,1+z*2,1+z*2)
+ }
+ }
+ function graph(index){
+ const w=net.width,h=net.height
+ ink.clearRect(0,0,w,h)
+ ink.save();ink.translate(w/2,h/2)
+ for(let i=0;i<6;i++){
+ const a=i*Math.PI/3-Math.PI/2,x=.37*w*Math.cos(a),y=.36*h*Math.sin(a),s=i===index
+ ink.strokeStyle=s?'#ffdaac':'#668ddb88';ink.lineWidth=s?3:1.5
+ ink.beginPath();ink.moveTo(0,0);ink.lineTo(x,y);ink.stroke()
+ const q=(phase*.38+i*.23)%1
+ ink.beginPath();ink.fillStyle=s?'#ffdeb9':'#acccff';ink.arc(x*q,y*q,s?6:3,0,Math.PI*2);ink.fill()
+ }
+ const r=w*.105
+ const g=ink.createRadialGradient(0,0,0,0,0,r*1.65)
+ g.addColorStop(0,'#101939');g.addColorStop(.5,'#182652');g.addColorStop(.62,'#6298e8aa');g.addColorStop(1,'#597ee600')
+ ink.fillStyle=g;ink.fillRect(-r*2,-r*2,4*r,4*r)
+ for(let j=0;j<38;j++){
+ const a=phase*.3+j*.17
+ ink.strokeStyle=j%4?'#87aaff55':'#ffd098aa'
+ ink.beginPath();ink.ellipse(0,0,r*(1+.18*Math.cos(a*3)),r*.76,a,0,Math.PI*2);ink.stroke()
+ }
+ ink.restore()
+ }
+ function draw(now){
+ frame=0
+ const {still,index}=state()
+ const dt=Math.min(.067,(now-last)/1000)
+ if(!dirty&&dt<1/32){frame=requestAnimationFrame(draw);return}
+ last=now
+ if(!still){phase+=dt;age+=dt;pointer.lerp(mouse,.09)}
+ if(active||dirty){
+ uniforms.elapsed.value=phase
+ uniforms.focus.value=still?0:Math.min(1,scrollY/sky.clientHeight)*.68
+ renderer.render(scene,camera)
+ particles(still)
+ }
+ if(network||dirty)graph(index)
+ dirty=false
+ if(!still&&(active||network)&&!document.hidden)frame=requestAnimationFrame(draw)
+ }
+ function schedule(){dirty=true;if(!frame)frame=requestAnimationFrame(draw)}
+ document.addEventListener('visibilitychange',schedule)
+ resize()
+ return schedule
 }
-function draw(){
-  uniforms.elapsed.value=phase
-  uniforms.focus.value=target
-  const p=track.getPointAtLength(length*((phase*.021+.42)%1))
-  satellite.setAttribute('cx',p.x);satellite.setAttribute('cy',p.y)
-  renderer?.render(scene,camera)
-}
-function step(now){
-  if(paused||document.hidden)return
-  anim=requestAnimationFrame(step)
-  if(now-last<1000/40)return
-  const dt=Math.min((now-last)/1000,.1)
-  phase+=dt;last=now
-  const ease=1-Math.exp(-dt*4)
-  target+=(selected-target)*ease
-  uniforms.pointer.value.lerp(pointer,ease)
-  draw()
-}
-function refresh(){
-  cancelAnimationFrame(anim)
-  motion.setAttribute('aria-label',paused?'Play animation':'Pause animation')
-  motion.querySelector('b').textContent=paused?'Play':'Pause'
-  motion.querySelector('span').textContent=paused?'▷':'Ⅱ'
-  if(!paused&&!document.hidden)anim=requestAnimationFrame(step)
-}
-try {
-  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6,Math.sqrt(2350000/(innerWidth*innerHeight))))
-} catch { /* CSS fallback preserves navigation and project switching. */ }
-size();refresh()
-motion.onclick=()=>{paused=!paused;refresh()}
-reduced.onchange=()=>{paused=reduced.matches;refresh()}
-addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5))
-addEventListener('resize',size)
-document.addEventListener('visibilitychange',refresh)
-
-
-

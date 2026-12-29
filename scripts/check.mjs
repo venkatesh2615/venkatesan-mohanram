@@ -1,50 +1,46 @@
 import {chromium} from 'playwright'
 import {AxeBuilder} from '@axe-core/playwright'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
-const ctx=await browser.newContext({reducedMotion:'reduce'})
-const p=await ctx.newPage()
-p.setDefaultTimeout(8500)
+const base=process.env.BASE||'http://127.0.0.1:5184/'
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
+try{
+const c=await b.newContext({reducedMotion:'reduce'})
+const p=await c.newPage()
+p.setDefaultTimeout(12000)
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
-try{
-for(const name of ['index','echo','alloy','orbit']){
- await p.setViewportSize({width:1440,height:900})
- await p.goto((process.env.BASE||'http://127.0.0.1:5173')+'/'+(name==='index'?'':name))
- await p.evaluate(()=>document.fonts.ready)
- if(name==='index'){
- await p.getByText('Mobile',{exact:true}).click()
- await p.waitForFunction(()=>[...document.images].every(i=>i.naturalWidth&&i.src.includes('mobile')))
- await p.getByText('Desktop',{exact:true}).click()
- }else{
- const motion=p.locator('[data-motion]')
- console.log(name,await motion.evaluate(el=>el.outerHTML.slice(0,140)))
- await p.locator('[data-panel=work]').first().click()
- await p.locator('dialog[open]').waitFor()
- await p.keyboard.press('Escape')
- await p.locator('dialog').waitFor({state:'hidden'})
- await p.locator('#split,.a-pass,.next').click()
- assert.match(await p.locator('body').innerText(),/resume signal|planner|arbitermesh/i)
- }
- for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,650]]){
+p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+await p.goto(base)
+await p.waitForSelector('#nodes button')
+await p.evaluate(()=>document.fonts.ready)
+assert.ok(await p.locator('body.still').count())
+await p.locator('.motion').click()
+await p.waitForTimeout(500)
+await p.locator('.motion').click()
+for(const [width,height] of [[1440,900],[1024,768],[820,1180],[768,1024],[390,844],[320,640],[667,375]]){
  await p.setViewportSize({width,height})
- if(width===390||width===1440){
- const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
- console.log(name,width,violations.map(v=>[v.id,v.nodes.map(n=>n.target.join()).join()]))
- }
- await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+ await p.waitForTimeout(200)
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth)
- assert.ok(sw<=width,name+' overflow '+sw)
- }
- if(name!=='index'){
- await p.locator('[data-motion]').click()
- await p.waitForTimeout(450)
- await p.locator('[data-motion]').click()
- await p.locator('[data-panel=contact]').first().click()
- await p.locator('dialog[open]').waitFor()
+ console.log(width,sw)
+ if(sw>width)errors.push('overflow '+width)
+ if(width===390||width===1440){
+ const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()
+ for(const v of violations)errors.push([v.id,v.nodes.map(n=>n.target.join())])
  }
 }
+await p.locator('.menu').click()
+await p.getByRole('link',{name:'Experience',exact:true}).click()
+assert.equal(new URL(p.url()).hash,'#experience')
+for(const name of ['AWS','Azure','Voice','Chat','Retrieval','Agents']){
+ const btn=p.locator('#nodes').getByRole('button',{name,exact:true})
+ await btn.click()
+ assert.equal(await btn.getAttribute('aria-pressed'),'true')
+}
+await p.locator('.step button').last().click()
+assert.equal(await p.locator('#role').innerText(),'Conversational AI')
+const pdf=await c.request.get(new URL('/Venkatesan-Mohanram.pdf',base).href)
+assert.equal((await pdf.body()).subarray(0,4).toString(),'%PDF')
+console.log('webgl',await p.evaluate(()=>[document.querySelector('#sky').width,document.body.className]))
 assert.deepEqual(errors,[])
-console.log('Checks complete')
-}finally{await browser.close()}
-
+console.log('PASS')
+}finally{await b.close()}

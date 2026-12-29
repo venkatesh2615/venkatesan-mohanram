@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://venkatesan-mohanram.pages.dev/sitemap.xml

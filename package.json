@@ -1,5 +1,5 @@
 {
-  "name": "continuity-2500",
+  "name": "venkatesan-mohanram",
   "type": "module",
   "private": true,
   "scripts": {
@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "shots": "node scripts/shots.mjs echo alloy orbit && node scripts/pairs.mjs"
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
